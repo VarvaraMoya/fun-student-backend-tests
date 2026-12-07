@@ -1,0 +1,9 @@
+CREATE SEQUENCE IF NOT EXISTS students_seq START WITH 1 INCREMENT BY 50;
+
+CREATE TABLE IF NOT EXISTS students (
+    id BIGINT PRIMARY KEY,
+    name VARCHAR(255),
+    surname VARCHAR(255),
+    phone_number VARCHAR(255),
+    email VARCHAR(255)
+);
