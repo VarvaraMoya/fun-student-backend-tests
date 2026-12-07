@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 public class GlobalExceptionHandler {
     @ExceptionHandler
     public ResponseEntity<AppError> catchEntityNotFoundException(EntityNotFoundException e) {
-        log.error(e.getMessage(), e);
+        log.warn("entity_not_found type={}", e.getClass().getSimpleName());
         return new ResponseEntity<>(new AppError(HttpStatus.NOT_FOUND.value(), e.getMessage()), HttpStatus.NOT_FOUND);
     }
 }

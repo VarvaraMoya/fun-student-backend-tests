@@ -1,0 +1,9 @@
+2026-12-07T06:12:19.094-05:00  INFO [requestId=c07fc8f9-2911-4222-9bbf-1e3bf1ceee42] 188 --- [student] [main] c.e.student.controller.AuthController    : authentication_succeeded
+2026-12-07T06:12:19.116-05:00  INFO [requestId=c07fc8f9-2911-4222-9bbf-1e3bf1ceee42] 188 --- [student] [main] c.e.s.logging.RequestLoggingFilter       : http_request method=POST path=/api/v1/auth/login status=200 durationMs=438 failure=none
+2026-12-07T06:12:19.409-05:00  INFO [requestId=71bd75e9-13c0-4649-9a45-8d64b4672fcc] 188 --- [student] [main] c.e.s.service.impl.StudentServiceImpl    : student_created studentId=6
+2026-12-07T06:12:19.430-05:00  INFO [requestId=0db49955-c805-4f59-a61f-f35301204fa6] 188 --- [student] [main] c.e.s.service.impl.StudentServiceImpl    : student_updated studentId=6
+2026-12-07T06:12:19.443-05:00  INFO [requestId=a2d62ae9-3500-4b26-9605-30ac7a74ada8] 188 --- [student] [main] c.e.s.service.impl.StudentServiceImpl    : student_delete_completed studentId=6
+2026-12-07T06:12:19.222-05:00  WARN [requestId=5a72015e-8dbc-4614-aa9a-33e86c867f7f] 188 --- [student] [main] c.e.student.controller.AuthController    : authentication_failed reason=BadCredentialsException
+2026-12-07T06:12:19.452-05:00  WARN [requestId=bc0b8468-ffcd-47d2-99e7-9a5062085ed9] 188 --- [student] [main] com.example.student.security.JwtFilter   : jwt_rejected reason=MalformedJwtException
+2026-12-07T06:12:19.726-05:00  WARN [requestId=62300fa8-5666-4a5f-bdb3-9b914fd2ae9f] 188 --- [student] [main] c.e.s.exception.GlobalExceptionHandler   : entity_not_found type=EntityNotFoundException
+2026-12-07T06:12:19.775-05:00 ERROR [requestId=b0bf938c-1848-4671-8a7c-43acea7c8de2] 188 --- [student] [main] c.e.s.logging.RequestLoggingFilter       : http_request method=GET path=/api/test status=500 durationMs=0 failure=IllegalStateException

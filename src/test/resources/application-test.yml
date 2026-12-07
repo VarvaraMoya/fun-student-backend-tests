@@ -8,3 +8,10 @@ spring:
     hibernate:
       ddl-auto: create-drop
     open-in-view: false
+
+logging:
+  file:
+    name: target/test-logs/student.log
+  logback:
+    rollingpolicy:
+      file-name-pattern: target/test-logs/archive/student.%d{yyyy-MM-dd}.%i.log.gz
