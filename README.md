@@ -1,6 +1,39 @@
 # REST API учёта студентов
 
-Java-бэкенд с аутентификацией JWT, доступом по ролям, миграциями Flyway, логированием и тестами. Основа проекта — [fun-student](https://github.com/dorzhogun/fun-student).
+Java-бэкенд с аутентификацией JWT, доступом по ролям, миграциями Flyway, логированием, Docker, Swagger UI и тестами. Основа проекта — [fun-student](https://github.com/dorzhogun/fun-student).
+
+## Запуск в Docker и Swagger
+
+Нужен Docker Desktop либо Docker Engine с Docker Compose. JDK и Maven на компьютере для этого способа не требуются: приложение собирается внутри Docker.
+
+Из корня проекта:
+
+```bash
+docker compose up --build -d --wait
+```
+
+Запускаются два контейнера: PostgreSQL и Java-приложение. Приложение ждёт готовности базы, Flyway создаёт схему и таблицы. Проверка здоровья приложения обращается к документации API.
+
+- Swagger UI: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html).
+- OpenAPI JSON: [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs).
+
+В Swagger откройте `POST /api/v1/auth/login`, нажмите **Try it out** и отправьте:
+
+```json
+{"email": "admin@example.com", "password": "admin"}
+```
+
+Скопируйте значение `token` из ответа, нажмите **Authorize**, вставьте токен и подтвердите вход. После этого можно выполнять запросы к студентам. Для управления пользователями войдите как `superadmin@example.com` с паролем `superAdmin`. Документация открыта без входа, права доступа к самим API проверяются по JWT и ролям.
+
+```bash
+docker compose ps
+docker compose logs -f app
+docker compose down
+```
+
+Данные PostgreSQL и файлы журнала хранятся в именованных томах. Остановка через `down` сохраняет их. Файл журнала внутри контейнера: `/app/logs/student.log`.
+
+Порты доступны на локальном компьютере. Если 8080 или 5432 заняты, скопируйте `.env.example` в `.env` и измените `APP_PORT` или `POSTGRES_PORT`. При изменении `APP_PORT` используйте новый порт в ссылке на Swagger. `DB_PASSWORD` задаёт пароль PostgreSQL при первом создании тома; изменение этой переменной не меняет пароль уже существующей базы.
 
 ## Логирование
 
@@ -54,29 +87,23 @@ Get-Content logs/student.log -Wait
 
 При повторном запуске Flyway проверяет контрольные суммы и применяет только новые версии. Для следующего изменения структуры нужно добавить файл с новым номером, например `V3__add_student_field.sql`.
 
-### Запуск с автоматическим созданием PostgreSQL
+### Локальный запуск Java-приложения
 
-Требуются JDK 21 и Docker Desktop либо Docker Engine с Docker Compose. Из корня проекта запустить PostgreSQL
-
-```bash
-docker compose up -d --wait
-```
-
-Compose создаёт базу `students_db` при первом запуске нового тома. Данные хранятся в именованном томе `student-postgres-data`.
-
-Затем запустить приложение на macOS или Linux
+Для запуска без контейнера приложения требуются JDK 21 и PostgreSQL. Только базу можно поднять через Compose:
 
 ```bash
+docker compose up -d --wait postgres
 bash mvnw spring-boot:run
 ```
 
-На Windows в PowerShell
+На Windows:
 
 ```powershell
+docker compose up -d --wait postgres
 .\mvnw.cmd spring-boot:run
 ```
 
-Схема и таблицы создаются автоматически при запуске Java-приложения. API доступен на `http://localhost:8080`.
+Для этого способа контейнер `app` должен быть остановлен, чтобы порт 8080 оставался свободным. Схема и таблицы создаются автоматически. API и Swagger доступны по тем же адресам.
 
 ### Подключение к установленному PostgreSQL
 
@@ -118,7 +145,7 @@ JaCoCo проверяет порог **71%** по строкам, инструк
 
 ### Результаты
 
-Прошли **42 теста**. Покрытие всего бэкенда по строкам **96,39%**, по инструкциям **96,57%**, по ветвям **78,26%**.
+Прошли **45 тестов**. Покрытие всего бэкенда по строкам **96,42%**, по инструкциям **96,63%**, по ветвям **78,26%**.
 
 | Класс тестов | Количество | Сценарии |
 | --- | ---: | --- |
@@ -128,12 +155,17 @@ JaCoCo проверяет порог **71%** по строкам, инструк
 | `ApplicationDataTest` | 4 | Инициализация, хеширование пароля, отсутствие email и дубликат email |
 | `LoggingIntegrationTest` | 7 | Записи входа, операций и ошибок, связь через requestId, отсутствие секретов в прикладных логах |
 | `RequestLoggingFilterTest` | 8 | Уровни INFO/WARN/ERROR, исключения, очистка и восстановление MDC, пропуск запросов за пределами API |
+| `OpenApiIntegrationTest` | 3 | Swagger UI, ресурсы интерфейса, все операции OpenAPI, схема JWT и сохранение защиты API |
 | `MigrationIntegrationTest` | 3 | Создание таблиц, повторный запуск, переход со старой схемы с сохранением записей и последовательности ID |
 
 Все три контроллера и `RequestLoggingFilter` покрыты по строкам на **100%**. Исключения классов из расчёта покрытия не используются.
 
 Результаты дополнительной проверки на PostgreSQL приведены в [docs/migration-check.txt](docs/migration-check.txt). Пример вывода Flyway находится в [docs/migrations-example.txt](docs/migrations-example.txt).
 
+## Проверка запуска
+
+Результаты текущей проверки находятся в [docs/docker-swagger-check.txt](docs/docker-swagger-check.txt): 45 тестов, JaCoCo, проверка конфигурации Compose и запуск JAR на чистой PostgreSQL с проверкой Swagger и повторного старта. Запуск контейнеров нужно проверить в среде с работающим Docker Engine.
+
 ## Файлы версии
 
-[Исходный код, отчёт JaCoCo и результаты проверки миграций](https://github.com/VarvaraMoya/fun-student-backend-tests/releases/tag/migrations-v1).
+[Исходный код, отчёт JaCoCo и результаты проверки](https://github.com/VarvaraMoya/fun-student-backend-tests/releases/tag/docker-swagger-v1).
