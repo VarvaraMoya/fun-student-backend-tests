@@ -1,0 +1,26 @@
+Проверка Docker, Swagger, миграций и логирования
+
+Сборка и тесты: Maven clean verify — BUILD SUCCESS.
+45 тестов; ошибок 0; пропущено 0.
+JaCoCo: строки 96,42%; инструкции 96,63%; ветви 78,26%.
+Все три контроллера покрыты тестами. Порог JaCoCo 71% пройден.
+
+Docker Compose v5.8.1: config --quiet — код завершения 0.
+Dockerfile: сборка Maven / Java 21; запуск JRE 21 от пользователя student.
+Compose: PostgreSQL 18 + приложение, ожидание service_healthy,
+именованные тома для данных и журналов.
+Запуск контейнеров не выполнялся: в среде проверки нет Docker Engine.
+
+Проверка JAR через HTTP с PostgreSQL 18.6:
+- OpenAPI JSON: HTTP 200, HTTP bearer JWT scheme
+- All 11 controller operations documented
+- /swagger-ui/index.html: HTTP 200
+- /swagger-ui/swagger-ui-bundle.js: HTTP 200
+- /v3/api-docs/swagger-config: HTTP 200
+- Anonymous student access: HTTP 403
+- Admin login and authenticated students request: HTTP 200
+- Empty PostgreSQL: Flyway migrations V1 and V2 applied successfully
+- Application restart: no duplicate data or migration execution
+- Application file log contains HTTP request records
+
+Начальные данные: 3 пользователя, 5 студентов.
