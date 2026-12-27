@@ -5,6 +5,8 @@ import com.example.student.dto.LoginRequest;
 import com.example.student.model.Role;
 import com.example.student.security.JwtService;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.AuthenticationException;
@@ -22,12 +24,14 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
+@Tag(name="Вход", description="Вход в систему и получение JWT")
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
 @Slf4j
 public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    @Operation(summary="Войти и получить JWT")
     @PostMapping("/login")
     public AuthResponse login(@RequestBody @Valid LoginRequest request) {
         Authentication authentication;
